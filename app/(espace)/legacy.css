@@ -702,3 +702,36 @@ body.dark .btn.wa { color: #4ade80; }
 .rate-star.on { color: #f59e0b; }
 .rate-star.on svg { fill: #f59e0b; }
 .steps .dot svg { display: block; }
+
+/* =====================================================================
+   v6 — Contrôles de carte (haut droite) : zoom + / − et « ma position »
+   ===================================================================== */
+#map .leaflet-top.leaflet-right { padding: 14px 14px 0 0; }
+#map .leaflet-top.leaflet-right .leaflet-control { margin: 0 0 10px 0; }
+#map .leaflet-bar {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  background: var(--card);
+}
+#map .leaflet-bar a {
+  width: 44px; height: 42px; line-height: 42px;
+  display: grid; place-items: center;
+  background: var(--card); color: var(--text);
+  border-bottom: 1px solid var(--border);
+  transition: background .15s, color .15s;
+}
+#map .leaflet-bar a:first-child, #map .leaflet-bar a:last-child { border-radius: 0; }
+#map .leaflet-bar a:last-child { border-bottom: none; }
+#map .leaflet-bar a:hover, #map .leaflet-bar a:focus-visible { background: var(--primary-soft); color: var(--primary); }
+#map .leaflet-bar a.leaflet-disabled { background: var(--card); color: var(--border); }
+#map .leaflet-bar a svg { display: block; }
+
+#map .leaflet-control.locate-btn {
+  position: static;
+  width: 46px; height: 46px; border-radius: 14px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+#map .leaflet-control.locate-btn:hover { background: var(--primary-soft); border-color: var(--primary); }

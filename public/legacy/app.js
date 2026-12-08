@@ -67,7 +67,22 @@ function pharmaciesWithInfo({ gardeOnly = state.gardeOnly, med = state.med, radi
 //  Carte
 // ---------------------------------------------------------------------
 const map = L.map("map", { zoomControl: false }).setView(PAYS.center, PAYS.zoom);
-L.control.zoom({ position: "topright" }).addTo(map);
+L.control.zoom({
+  position: "topright",
+  zoomInText: ic("plus", 18),
+  zoomOutText: ic("minus", 18),
+  zoomInTitle: "Zoomer",
+  zoomOutTitle: "Dézoomer",
+}).addTo(map);
+// Bouton « ma position » rangé juste sous le zoom, dans le coin haut droit
+const PositionControl = L.Control.extend({
+  onAdd() {
+    const b = $("#locate");
+    L.DomEvent.disableClickPropagation(b);
+    return b;
+  },
+});
+new PositionControl({ position: "topright" }).addTo(map);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: "&copy; OpenStreetMap",
   maxZoom: 19,
