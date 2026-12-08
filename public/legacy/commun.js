@@ -42,14 +42,14 @@ const telLocal = (t) => (t || "").replace(/^\+213/, "0").replace(/^(0[567])(\d{2
 
 // Services proposés par les pharmacies (profil)
 const SERVICES = {
-  tension: { label: "Prise de tension", ico: "🩺" },
-  glycemie: { label: "Test de glycémie", ico: "🩸" },
-  livraison: { label: "Livraison à domicile", ico: "🛵" },
-  para: { label: "Parapharmacie", ico: "🧴" },
-  ortho: { label: "Orthopédie", ico: "🦯" },
-  bebe: { label: "Espace bébé", ico: "🍼" },
-  injection: { label: "Injections / pansements", ico: "💉" },
-  conseil: { label: "Conseil nutrition", ico: "🥗" },
+  tension: { label: "Prise de tension", get ico() { return ic("tension", 14); } },
+  glycemie: { label: "Test de glycémie", get ico() { return ic("glycemie", 14); } },
+  livraison: { label: "Livraison à domicile", get ico() { return ic("livraison", 14); } },
+  para: { label: "Parapharmacie", get ico() { return ic("para", 14); } },
+  ortho: { label: "Orthopédie", get ico() { return ic("ortho", 14); } },
+  bebe: { label: "Espace bébé", get ico() { return ic("bebe", 14); } },
+  injection: { label: "Injections / pansements", get ico() { return ic("injection", 14); } },
+  conseil: { label: "Conseil nutrition", get ico() { return ic("conseil", 14); } },
 };
 
 // Ouverte maintenant ? (garde = 24h/24 ; vendredi fermé si coché)
@@ -70,7 +70,13 @@ function resumeAvis(liste) {
   if (!liste.length) return { moyenne: null, nombre: 0 };
   return { moyenne: liste.reduce((s, a) => s + a.note, 0) / liste.length, nombre: liste.length };
 }
-const etoiles = (n) => "★★★★★".slice(0, Math.round(n)) + "☆☆☆☆☆".slice(0, 5 - Math.round(n));
+// Note sur 5 en étoiles Lucide (pleines / vides)
+const etoiles = (n, taille = 14) => {
+  const pleines = Math.round(n);
+  return `<span class="stars-row" role="img" aria-label="${pleines} sur 5">${[1, 2, 3, 4, 5]
+    .map((i) => ic("star", taille, i <= pleines ? "star-on" : "star-off"))
+    .join("")}</span>`;
+};
 const fmtNote = (n) => n.toFixed(1).replace(".", ",");
 
 const STATUS = {
@@ -85,10 +91,18 @@ const RESA_STATUTS = {
   annulee: { label: "Annulée", cls: "ko" },
 };
 
+// Icônes Lucide (rendues par components/icones.ts, exposées dans window.LUCIDE)
+function ic(nom, taille = 16, classe = "") {
+  const svg = (window.LUCIDE || {})[nom];
+  if (!svg) return "";
+  return svg
+    .replace(/width="24" height="24"/, `width="${taille}" height="${taille}"`)
+    .replace('class="lucide', `class="ic ${classe} lucide`);
+}
 const ICONS = {
-  moon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
-  moonSm: '<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
-  sun: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  get moon() { return ic("moon", 18); },
+  get moonSm() { return ic("moon", 12); },
+  get sun() { return ic("sun", 18); },
 };
 
 function toast(html, ms = 3800) {

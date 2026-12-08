@@ -651,3 +651,87 @@ body.dark .btn.wa { color: #4ade80; }
 
 /* Leaflet : tuiles en pleine taille */
 .leaflet-container img { max-width: none !important; max-height: none !important; }
+
+/* =====================================================================
+   v5 — Icônes Lucide (lucide-react) : alignement et couleurs
+   ===================================================================== */
+.ic { display: inline-block; flex-shrink: 0; vertical-align: -0.15em; }
+.btn .ic, .link-btn .ic { vertical-align: -0.2em; }
+.link-btn { display: inline-flex; align-items: center; gap: 4px; }
+.icon-btn svg, .close-btn svg, .clear-btn svg, .locate-btn svg { display: block; }
+.close-btn, .clear-btn { display: grid; place-items: center; }
+.close-btn:hover { color: var(--text); }
+.logo svg { display: block; }
+.user-pill svg { opacity: .9; }
+
+/* Marqueurs de carte : croix de pharmacie ou lune (garde) */
+.pin span { display: grid; place-items: center; }
+.pin span svg { display: block; stroke-width: 2.6; }
+
+/* Fiche pharmacie */
+.eta span { display: inline-flex; align-items: center; gap: 5px; }
+.eta .ic { color: var(--primary); }
+.annonce { display: flex; gap: 8px; align-items: flex-start; }
+.annonce .ic { color: var(--warn); margin-top: 1px; }
+.service-chip { display: inline-flex; align-items: center; gap: 5px; }
+.service-chip .ic { color: var(--primary); }
+.stock-maj { display: flex; align-items: center; gap: 4px; }
+.recap span { display: flex; align-items: center; gap: 6px; }
+.recap .ic { color: var(--muted); }
+.banner-title .ic { flex-shrink: 0; }
+.banner.ok .banner-title .ic { color: var(--ok); }
+.banner.ko .banner-title .ic { color: var(--ko); }
+.modal-icon { color: var(--primary); }
+.modal-title { display: flex; align-items: center; gap: 8px; }
+.title-ic { color: var(--primary); }
+.note { display: flex; align-items: center; gap: 5px; }
+.note .ic { color: var(--ok); }
+.toast .ic { margin-right: 4px; }
+.toast .ic { color: #6ee7b7; }
+.loc-status .ic { color: currentColor; }
+
+/* Étoiles (avis) */
+.stars-row { display: inline-flex; gap: 1px; vertical-align: -0.12em; }
+.stars-row .ic { vertical-align: 0; }
+.star-on { color: #f59e0b; fill: #f59e0b; }
+.star-off { color: var(--border); fill: none; }
+.rating-sm { display: inline-flex; align-items: center; gap: 3px; }
+.rating-btn { display: inline-flex; align-items: center; gap: 6px; }
+.rate-star { color: var(--border); }
+.rate-star svg { display: block; }
+.rate-star.on { color: #f59e0b; }
+.rate-star.on svg { fill: #f59e0b; }
+.steps .dot svg { display: block; }
+
+/* =====================================================================
+   v6 — Contrôles de carte (haut droite) : zoom + / − et « ma position »
+   ===================================================================== */
+#map .leaflet-top.leaflet-right { padding: 14px 14px 0 0; }
+#map .leaflet-top.leaflet-right .leaflet-control { margin: 0 0 10px 0; }
+#map .leaflet-bar {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  background: var(--card);
+}
+#map .leaflet-bar a {
+  width: 44px; height: 42px; line-height: 42px;
+  display: grid; place-items: center;
+  background: var(--card); color: var(--text);
+  border-bottom: 1px solid var(--border);
+  transition: background .15s, color .15s;
+}
+#map .leaflet-bar a:first-child, #map .leaflet-bar a:last-child { border-radius: 0; }
+#map .leaflet-bar a:last-child { border-bottom: none; }
+#map .leaflet-bar a:hover, #map .leaflet-bar a:focus-visible { background: var(--primary-soft); color: var(--primary); }
+#map .leaflet-bar a.leaflet-disabled { background: var(--card); color: var(--border); }
+#map .leaflet-bar a svg { display: block; }
+
+#map .leaflet-control.locate-btn {
+  position: static;
+  width: 46px; height: 46px; border-radius: 14px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+#map .leaflet-control.locate-btn:hover { background: var(--primary-soft); border-color: var(--primary); }

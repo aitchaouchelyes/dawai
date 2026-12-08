@@ -6,6 +6,7 @@
 import { useEffect } from "react";
 import { DB } from "@/lib/db";
 import { seeded } from "@/lib/seed";
+import { iconesSvg } from "./icones";
 
 const LIBS: Record<string, string[]> = {
   app: [
@@ -40,7 +41,19 @@ export default function LegacyApp({ html, ecran, bodyClass }: { html: string; ec
     // Les scripts classiques déclarent des constantes globales : ne les charger qu'une fois par page
     if (w.__saydalitiEcran) return;
     w.__saydalitiEcran = ecran;
-    Object.assign(w, { DB, seeded });
+    const LUCIDE = iconesSvg();
+    Object.assign(w, { DB, seeded, LUCIDE });
+    // Remplace les <i data-lucide="nom" data-size="16"> de la structure HTML par les icônes Lucide
+    document.querySelectorAll<HTMLElement>("i[data-lucide]").forEach((el) => {
+      const svg = LUCIDE[el.dataset.lucide || ""];
+      if (!svg) return;
+      const t = document.createElement("template");
+      const taille = el.dataset.size || "16";
+      t.innerHTML = svg.replace(/width="24" height="24"/, `width="${taille}" height="${taille}"`);
+      const node = t.content.firstElementChild as SVGElement;
+      if (el.dataset.class) node.classList.add(...el.dataset.class.split(" "));
+      el.replaceWith(node);
+    });
     if (bodyClass) document.body.classList.add(bodyClass);
     (async () => {
       for (const src of LIBS[ecran]) await charger(src);
