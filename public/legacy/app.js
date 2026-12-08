@@ -98,7 +98,7 @@ function renderMarkers(list) {
   markersLayer.clearLayers();
   for (const p of list) {
     const cls = p.status ? STATUS[p.status].cls : "neutral";
-    const html = `<div class="pin ${cls} ${p.garde ? "night-pin" : ""} ${state.selected === p.id ? "active" : ""}"><span>+</span></div>`;
+    const html = `<div class="pin ${cls} ${p.garde ? "night-pin" : ""} ${state.selected === p.id ? "active" : ""}"><span>${ic(p.garde ? "moon" : "cross", 15)}</span></div>`;
     L.marker([p.lat, p.lng], {
       icon: L.divIcon({ className: "", html, iconSize: [34, 34], iconAnchor: [17, 34] }),
       zIndexOffset: state.selected === p.id ? 900 : 0,
@@ -129,10 +129,10 @@ function renderLocStatus() {
   $(".radius-box").classList.toggle("off", !state.user);
   if (state.located) {
     el.className = "loc-status on";
-    el.innerHTML = `📍 Votre position`;
+    el.innerHTML = `${ic("locate", 14)} Votre position`;
   } else {
     el.className = "loc-status";
-    el.innerHTML = `📍 Position non activée · <button class="link-btn" id="loc-activate">Activer</button>`;
+    el.innerHTML = `${ic("pin", 14)} Position non activée · <button class="link-btn" id="loc-activate">Activer</button>`;
     $("#loc-activate").onclick = () => requestLocation();
   }
 }
@@ -154,11 +154,11 @@ function render() {
     const personne = state.user && nbDans(MAX_RADIUS) === 0; // aucune pharmacie du tout à moins de 50 km
     ul.innerHTML = personne
       ? `<li class="empty empty-far">
-          <div class="modal-icon">🗺️</div>
+          <div class="modal-icon">${ic("map", 26)}</div>
           <strong>Aucune pharmacie partenaire à moins de ${MAX_RADIUS} km de vous.</strong><br/>
           <span class="small">Saydaliti n'est pas encore disponible dans votre zone : les pharmacies de test sont dans le nord de l'Algérie.</span>
           <div class="modal-actions">
-            <button class="btn" id="test-here">🧪 Créer des pharmacies de test autour de moi</button>
+            <button class="btn" id="test-here">${ic("test", 16)} Créer des pharmacies de test autour de moi</button>
             <button class="btn ghost" id="no-limit">Voir toutes les pharmacies (sans limite de distance)</button>
           </div>
         </li>`
@@ -200,7 +200,7 @@ function render() {
         <div class="card-sub">
           ${esc(p.quartier)}${p.dist != null ? ` · ${esc(p.ville)}` : ""}
           ${p.garde ? `<span class="badge night">${ICONS.moonSm} De garde</span>` : `<span class="${etatOuverture(p).ouvert ? "open-txt" : "closed-txt"}">· ${esc(etatOuverture(p).texte)}</span>`}
-          ${resumePh(p.id).nombre ? `<span class="rating-sm">★ ${fmtNote(resumePh(p.id).moyenne)}</span>` : ""}
+          ${resumePh(p.id).nombre ? `<span class="rating-sm">${ic("star", 12, "star-on")} ${fmtNote(resumePh(p.id).moyenne)}</span>` : ""}
         </div>
       </li>`;
     })
@@ -232,7 +232,7 @@ function renderBanner(list) {
     const nearest = avail[0];
     b.innerHTML = `
       <div class="banner ok">
-        <div class="banner-title">✅ ${avail.length} pharmacie${avail.length > 1 ? "s" : ""} ${where} ${avail.length > 1 ? "ont" : "a"} ce médicament</div>
+        <div class="banner-title">${ic("check-circle", 18)} ${avail.length} pharmacie${avail.length > 1 ? "s" : ""} ${where} ${avail.length > 1 ? "ont" : "a"} ce médicament</div>
         ${
           nearest.dist != null
             ? `La plus proche : <strong>${esc(nearest.name)}</strong>, à ${fmtKm(nearest.dist)} (≈ ${carMin(nearest.dist)} min en voiture).`
@@ -240,8 +240,8 @@ function renderBanner(list) {
         }
         <div style="margin-top:8px">${
           nearest.dist != null
-            ? `<button class="link-btn" id="go-nearest">Voir la plus proche →</button>`
-            : `<button class="link-btn" id="go-locate">📍 Activer ma localisation</button>`
+            ? `<button class="link-btn" id="go-nearest">Voir la plus proche ${ic("arrow-right", 14)}</button>`
+            : `<button class="link-btn" id="go-locate">${ic("locate", 14)} Activer ma localisation</button>`
         }</div>
       </div>`;
     $("#go-nearest") && ($("#go-nearest").onclick = () => selectPharmacy(nearest.id));
@@ -254,7 +254,7 @@ function renderBanner(list) {
 
   b.innerHTML = `
     <div class="banner ko">
-      <div class="banner-title">⚠️ ${esc(med.name)} : rupture ${state.gardeOnly ? "dans les pharmacies de garde" : "partout"} (${zone})</div>
+      <div class="banner-title">${ic("alerte", 18)} ${esc(med.name)} : rupture ${state.gardeOnly ? "dans les pharmacies de garde" : "partout"} (${zone})</div>
       ${
         alts.length
           ? `Bonne nouvelle : il existe un <strong>équivalent</strong> avec la même molécule (${esc(med.molecule)}).
@@ -326,26 +326,26 @@ function selectPharmacy(id, { fly = true } = {}) {
         <div class="detail-name">${esc(p.name)}</div>
         <div class="detail-addr">${esc(p.address)}, ${esc(p.quartier)} · ${esc(p.ville)}</div>
       </div>
-      <button class="close-btn" id="close-detail" aria-label="Fermer">✕</button>
+      <button class="close-btn" id="close-detail" aria-label="Fermer">${ic("x", 18)}</button>
     </div>
     <div class="detail-row">
       ${p.garde ? `<span class="badge night">${ICONS.moonSm} De garde · 24h/24</span>` : `<span class="badge ${etatOuverture(p).ouvert ? "ok" : "ko"}">${esc(etatOuverture(p).texte)}</span>`}
       ${(() => {
         const r = resumePh(p.id);
-        return r.nombre ? `<button class="rating-btn" id="see-avis" title="Voir les avis"><span class="stars">${etoiles(r.moyenne)}</span> ${fmtNote(r.moyenne)} <span class="muted">(${r.nombre} avis)</span></button>` : `<span class="small muted">Pas encore d'avis</span>`;
+        return r.nombre ? `<button class="rating-btn" id="see-avis" title="Voir les avis">${etoiles(r.moyenne)} ${fmtNote(r.moyenne)} <span class="muted">(${r.nombre} avis)</span></button>` : `<span class="small muted">Pas encore d'avis</span>`;
       })()}
     </div>
-    ${p.annonce?.texte ? `<div class="annonce">📢 ${esc(p.annonce.texte)}</div>` : ""}
+    ${p.annonce?.texte ? `<div class="annonce">${ic("megaphone", 16)}<span>${esc(p.annonce.texte)}</span></div>` : ""}
     ${(p.services || []).length ? `<div class="services-row">${p.services.filter((k) => SERVICES[k]).map((k) => `<span class="service-chip">${SERVICES[k].ico} ${esc(SERVICES[k].label)}</span>`).join("")}</div>` : ""}
     ${
       p.dist != null
-        ? `<div class="eta" style="margin-bottom:14px"><span>📍 ${fmtKm(p.dist)}</span><span>🚗 ${carMin(p.dist)} min</span><span>🚶 ${walkMin(p.dist)} min</span></div>`
+        ? `<div class="eta" style="margin-bottom:14px"><span>${ic("pin", 14)} ${fmtKm(p.dist)}</span><span>${ic("car", 14)} ${carMin(p.dist)} min</span><span>${ic("walk", 14)} ${walkMin(p.dist)} min</span></div>`
         : ""
     }
     ${
       st
         ? `<div class="stock-box">
-             <div><div class="stock-med">${esc(state.med.name)}</div><div class="stock-mol">${esc(state.med.molecule)} · ${esc(state.med.form)}</div>${maj ? `<div class="stock-maj">✓ ${maj}</div>` : ""}</div>
+             <div><div class="stock-med">${esc(state.med.name)}</div><div class="stock-mol">${esc(state.med.molecule)} · ${esc(state.med.form)}</div>${maj ? `<div class="stock-maj">${ic("check", 13)} ${maj}</div>` : ""}</div>
              <span class="badge ${st.cls}">${st.label}</span>
            </div>`
         : ""
@@ -354,13 +354,13 @@ function selectPharmacy(id, { fly = true } = {}) {
       ${
         state.med
           ? resa
-            ? `<button class="btn full" id="see-qr">${resa.statut === "prete" ? "✓ Prête à retirer" : "✓ Réservé"} · voir mon QR code</button>`
-            : `<button class="btn full" id="book" ${canBook ? "" : "disabled"}>${canBook ? "Réserver" : "Indisponible ici"}</button>`
+            ? `<button class="btn full" id="see-qr">${ic(resa.statut === "prete" ? "package-check" : "qr", 17)} ${resa.statut === "prete" ? "Prête à retirer" : "Réservé"} · voir mon QR code</button>`
+            : `<button class="btn full" id="book" ${canBook ? "" : "disabled"}>${canBook ? `${ic("reserver", 17)} Réserver` : "Indisponible ici"}</button>`
           : ""
       }
-      <a class="btn ghost" target="_blank" rel="noopener" href="${itineraire(p)}">🧭 Itinéraire</a>
-      <a class="btn ghost" href="tel:${esc(p.phone)}">📞 Appeler</a>
-      ${p.whatsapp ? `<a class="btn ghost wa" target="_blank" rel="noopener" href="https://wa.me/${esc(telInternational(p.whatsapp).replace(/\D/g, ""))}">💬 WhatsApp</a>` : ""}
+      <a class="btn ghost" target="_blank" rel="noopener" href="${itineraire(p)}">${ic("navigation", 16)} Itinéraire</a>
+      <a class="btn ghost" href="tel:${esc(p.phone)}">${ic("phone", 16)} Appeler</a>
+      ${p.whatsapp ? `<a class="btn ghost wa" target="_blank" rel="noopener" href="https://wa.me/${esc(telInternational(p.whatsapp).replace(/\D/g, ""))}">${ic("whatsapp", 16)} WhatsApp</a>` : ""}
     </div>`;
   d.classList.remove("hidden");
   $("#see-avis") && ($("#see-avis").onclick = () => openAvis(p));
@@ -380,11 +380,11 @@ function closeDetail() {
 // ---------------------------------------------------------------------
 function openLocationModal() {
   openModal(`
-    <div class="modal-icon">📍</div>
+    <div class="modal-icon">${ic("locate", 26)}</div>
     <h2 class="modal-title">Activer votre localisation</h2>
     <p class="modal-sub">Saydaliti utilise votre position pour trouver les pharmacies <strong>dans un rayon de ${MAX_RADIUS} km</strong> autour de vous et calculer le trajet. Elle n'est ni enregistrée ni partagée.</p>
     <div class="modal-actions">
-      <button class="btn" id="loc-yes">📍 Activer ma localisation</button>
+      <button class="btn" id="loc-yes">${ic("locate", 17)} Activer ma localisation</button>
       <button class="btn ghost" id="loc-no">Plus tard (voir toutes les pharmacies)</button>
     </div>`);
   $("#loc-yes").onclick = () => {
@@ -408,13 +408,13 @@ function requestLocation({ silent = false } = {}) {
       fitToResults();
       const n = pharmaciesWithInfo({ gardeOnly: false, radius: MAX_RADIUS }).length;
       if (!n) toast(`Aucune pharmacie partenaire à moins de ${MAX_RADIUS} km de vous pour l'instant.`, 5000);
-      else if (!silent) toast(`📍 Position activée : ${n} pharmacie${n > 1 ? "s" : ""} à moins de ${MAX_RADIUS} km.`);
+      else if (!silent) toast(`${ic("locate", 15)} Position activée : ${n} pharmacie${n > 1 ? "s" : ""} à moins de ${MAX_RADIUS} km.`);
     },
     (err) => {
       btn.classList.remove("loading");
       if (silent) return;
       if (err.code === err.PERMISSION_DENIED)
-        toast("Localisation refusée. Autorisez-la dans le navigateur (icône 🔒 à gauche de l'adresse), puis réessayez.", 6000);
+        toast("Localisation refusée. Autorisez-la dans le navigateur (icône du cadenas à gauche de l'adresse), puis réessayez.", 6000);
       else toast("Position introuvable pour le moment. Réessayez dans un instant.");
     },
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
@@ -465,7 +465,7 @@ async function creerPharmaciesDeTestIci() {
   updateUserGraphics();
   render();
   fitToResults();
-  toast("🧪 8 pharmacies de test créées autour de vous (dans ce navigateur seulement).", 5000);
+  toast(ic("test", 15) + " 8 pharmacies de test créées autour de vous (dans ce navigateur seulement).", 5000);
 }
 
 function setRadius(km, { fit = true } = {}) {
@@ -500,7 +500,7 @@ function openReservation(p) {
     <div class="recap">
       <strong>${esc(med.name)}</strong>
       <span class="muted">${esc(med.molecule)} · ${esc(med.form)}</span>
-      <span>🏥 ${esc(p.name)} · ${esc(p.quartier)}, ${esc(p.ville)}${p.dist != null ? ` · ${fmtKm(p.dist)}` : ""}</span>
+      <span>${ic("hospital", 14)} ${esc(p.name)} · ${esc(p.quartier)}, ${esc(p.ville)}${p.dist != null ? ` · ${fmtKm(p.dist)}` : ""}</span>
       ${p.status === "limite" ? `<span class="badge warn" style="align-self:flex-start">Stock limité</span>` : ""}
     </div>
     <form class="form" id="resa-form" novalidate>
@@ -586,7 +586,7 @@ function showReservationQR(resa, { nouvelle = false } = {}) {
   const fini = resa.statut === "retiree" || resa.statut === "annulee";
   openModal(
     `
-    <h2 class="modal-title">${nouvelle ? "✅ Réservation confirmée" : "Ma réservation"}</h2>
+    <h2 class="modal-title">${nouvelle ? `${ic("check-circle", 22, "title-ic")} Réservation confirmée` : "Ma réservation"}</h2>
     <p class="modal-sub">${fini ? "Cette réservation est terminée." : `Montrez ce QR code au comptoir${resa.ordonnance ? " avec votre ordonnance" : ""}. Le pharmacien le scanne pour vous remettre le médicament.`}</p>
     <div class="qr-box ${fini ? "done" : ""}">
       ${qrSvg(qrContenu(resa))}
@@ -595,13 +595,13 @@ function showReservationQR(resa, { nouvelle = false } = {}) {
     </div>
     <div class="recap">
       <strong>${resa.quantite} × ${esc(med.name)}</strong>
-      <span>🏥 ${esc(p.name)}, ${esc(p.address)}${p.ville ? `, ${esc(p.ville)}` : ""}</span>
-      <span>🕒 Réservé à ${heure(resa.date)} · passage prévu dans ${esc(resa.passage)} · gardé 2 h</span>
-      <span>👤 ${esc(resa.nom)} · ${esc(resa.tel)}</span>
+      <span>${ic("hospital", 14)} ${esc(p.name)}, ${esc(p.address)}${p.ville ? `, ${esc(p.ville)}` : ""}</span>
+      <span>${ic("clock", 14)} Réservé à ${heure(resa.date)} · passage prévu dans ${esc(resa.passage)} · gardé 2 h</span>
+      <span>${ic("user", 14)} ${esc(resa.nom)} · ${esc(resa.tel)}</span>
     </div>
     ${resa.statut === "retiree" ? blocNoter(resa) : ""}
     <div class="modal-actions">
-      ${fini ? "" : `<a class="btn" target="_blank" rel="noopener" href="${itineraire(p)}">🧭 Y aller maintenant</a>`}
+      ${fini ? "" : `<a class="btn" target="_blank" rel="noopener" href="${itineraire(p)}">${ic("navigation", 16)} Y aller maintenant</a>`}
       <button class="btn ghost" id="resa-close">Fermer</button>
     </div>
     <p class="note">Gardez cette page : vous retrouvez le QR code à tout moment dans « Mes réservations ».</p>`,
@@ -616,11 +616,11 @@ function showReservationQR(resa, { nouvelle = false } = {}) {
 // ---------------------------------------------------------------------
 const dejaNote = (resa) => Object.values(state.avis).flat().some((a) => a.reservationId === resa.id);
 function blocNoter(resa) {
-  if (dejaNote(resa)) return `<p class="note">✓ Merci, vous avez noté cette pharmacie.</p>`;
+  if (dejaNote(resa)) return `<p class="note">${ic("check", 13)} Merci, vous avez noté cette pharmacie.</p>`;
   return `<form class="rate-box" id="rate-form">
       <strong>Comment s'est passé le retrait ?</strong>
       <div class="rate-stars" role="radiogroup" aria-label="Note sur 5">
-        ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="rate-star" data-n="${n}" aria-label="${n} étoile${n > 1 ? "s" : ""}">★</button>`).join("")}
+        ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="rate-star" data-n="${n}" aria-label="${n} étoile${n > 1 ? "s" : ""}">${ic("star", 28)}</button>`).join("")}
       </div>
       <textarea name="commentaire" rows="2" maxlength="300" placeholder="Un mot pour les autres patients (optionnel)"></textarea>
       <button class="btn" type="submit" disabled>Envoyer mon avis</button>
@@ -650,7 +650,7 @@ function brancherNoter(resa, p) {
         auteur: (state.patient?.nom || "Patient").split(" ")[0],
       });
       await chargerAvis();
-      f.outerHTML = `<p class="note">✓ Merci pour votre avis !</p>`;
+      f.outerHTML = `<p class="note">${ic("check", 13)} Merci pour votre avis !</p>`;
       render();
     } catch (err) {
       toast(esc(err.message || "Avis non envoyé."));
@@ -663,10 +663,10 @@ function openAvis(p) {
   const r = resumeAvis(liste);
   openModal(`
     <h2 class="modal-title">Avis · ${esc(p.name)}</h2>
-    <p class="modal-sub"><span class="stars">${etoiles(r.moyenne || 0)}</span> <strong>${r.nombre ? fmtNote(r.moyenne) : "–"}</strong> sur ${r.nombre} avis de patients ayant retiré une réservation.</p>
+    <p class="modal-sub">${etoiles(r.moyenne || 0)} <strong>${r.nombre ? fmtNote(r.moyenne) : "–"}</strong> sur ${r.nombre} avis de patients ayant retiré une réservation.</p>
     <ul class="avis-list">${liste
       .slice(0, 30)
-      .map((a) => `<li><div class="avis-top"><strong>${esc(a.auteur || "Patient")}</strong><span class="stars">${etoiles(a.note)}</span><span class="small muted">${new Date(a.date).toLocaleDateString("fr-FR")}</span></div>${a.commentaire ? `<div>${esc(a.commentaire)}</div>` : ""}</li>`)
+      .map((a) => `<li><div class="avis-top"><strong>${esc(a.auteur || "Patient")}</strong>${etoiles(a.note, 12)}<span class="small muted">${new Date(a.date).toLocaleDateString("fr-FR")}</span></div>${a.commentaire ? `<div>${esc(a.commentaire)}</div>` : ""}</li>`)
       .join("")}</ul>
     <div class="modal-actions"><button class="btn ghost" id="avis-close">Fermer</button></div>`);
   $("#avis-close").onclick = closeModal;
@@ -812,7 +812,7 @@ function lirePhoto(file, max = 1280) {
 }
 
 function stepHtml(kind, text) {
-  const dot = { ok: '<span class="dot">✓</span>', spin: '<span class="dot spin"></span>', bad: '<span class="dot bad">!</span>', wait: '<span class="dot wait">·</span>' }[kind];
+  const dot = { ok: `<span class="dot">${ic("check", 13)}</span>`, spin: '<span class="dot spin"></span>', bad: '<span class="dot bad">!</span>', wait: '<span class="dot wait">·</span>' }[kind];
   return `<li>${dot}<span>${text}</span></li>`;
 }
 
@@ -825,7 +825,7 @@ async function openAgent(file) {
   }
 
   openModal(`
-    <h2 class="modal-title">✦ Agent Saydaliti</h2>
+    <h2 class="modal-title">${ic("sparkles", 20, "title-ic")} Agent Saydaliti</h2>
     <p class="modal-sub">Je lis la photo, je retrouve le médicament et je cherche les pharmacies ${state.user ? `à moins de ${state.radius} km` : "qui l'ont"}.</p>
     <img class="photo-preview" src="${photo.dataUrl}" alt="Photo envoyée" />
     <ul class="steps" id="agent-steps">${stepHtml("spin", "Lecture de la photo…")}</ul>
@@ -886,7 +886,7 @@ async function poursuivreAgent(med, nomLu, steps, zone) {
         <p class="small" style="margin:6px 0 0">${nomLu ? `« ${esc(nomLu)} » n'est pas dans notre catalogue. ` : ""}Essayez une photo plus nette, ou tapez son nom dans la recherche.</p>
       </div>
       <div class="modal-actions">
-        <button class="btn" id="agent-retry">📷 Reprendre une photo</button>
+        <button class="btn" id="agent-retry">${ic("camera", 16)} Reprendre une photo</button>
         <button class="btn ghost" id="agent-close">Fermer</button>
       </div>`;
     $("#agent-retry").onclick = () => $("#photo-input").click();
@@ -976,11 +976,11 @@ DB.ecouter(async (type) => {
   if (state.med) state.med = MEDICINES.find((m) => m.id === state.med.id) || state.med;
   render();
   if (state.selected && !$("#detail").classList.contains("hidden")) selectPharmacy(state.selected, { fly: false });
-  if (type === "stocks") toast("🔄 Une pharmacie vient de mettre à jour son stock.");
+  if (type === "stocks") toast(ic("refresh", 15) + " Une pharmacie vient de mettre à jour son stock.");
   if (type === "reservations") {
     const changee = state.mesResa.find((r) => avant.has(r.id) && avant.get(r.id) !== r.statut);
-    if (changee?.statut === "prete") toast(`✅ Votre réservation <strong>${esc(changee.code)}</strong> est prête à retirer.`, 6000);
-    if (changee?.statut === "retiree") toast(`📦 Réservation <strong>${esc(changee.code)}</strong> remise. Bon rétablissement !`, 6000);
+    if (changee?.statut === "prete") toast(`${ic("package-check", 15)} Votre réservation <strong>${esc(changee.code)}</strong> est prête à retirer.`, 6000);
+    if (changee?.statut === "retiree") toast(`${ic("package", 15)} Réservation <strong>${esc(changee.code)}</strong> remise. Bon rétablissement !`, 6000);
     if (changee?.statut === "annulee") toast(`La pharmacie a annulé la réservation <strong>${esc(changee.code)}</strong>.`, 6000);
   }
 });
